@@ -50,6 +50,30 @@ class CitasActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_citas)
 
+        // Up navigation (back) on toolbar
+        val tb = findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.topBarCitas)
+        tb.navigationIcon = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_back)
+        tb.setNavigationOnClickListener { finish() }
+
+        // Bottom navigation visible on all screens
+        val bottom = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNav)
+        bottom.selectedItemId = R.id.nav_patients
+        bottom.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_patients -> {
+                    startActivity(Intent(this, com.example.healthyapp.ui.patients.PatientsActivity::class.java))
+                    finish()
+                    true
+                }
+                R.id.nav_profile -> {
+                    startActivity(Intent(this, com.example.healthyapp.ui.profile.ProfileActivity::class.java))
+                    finish()
+                    true
+                }
+                else -> false
+            }
+        }
+
         val pacienteId = intent.getIntExtra("paciente_id", -1)
         require(pacienteId != -1)
 

@@ -50,6 +50,7 @@ class MainActivity : AppCompatActivity() {
                     val body = response.body()
                     if (body != null) {
                         TokenStore.save(this@MainActivity, body.access, body.refresh)
+                        TokenStore.setUsername(this@MainActivity, username)
                         tvResult.text = "Login OK. Token guardado."
                         startActivity(Intent(this@MainActivity, PatientsActivity::class.java))
                         finish()

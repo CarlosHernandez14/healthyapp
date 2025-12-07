@@ -13,6 +13,7 @@ import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.healthyapp.ui.citas.CitasActivity
@@ -33,6 +34,20 @@ class PatientsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_patients)
+
+        // Bottom navigation (top-level destinations)
+        val bottom = findViewById<BottomNavigationView>(R.id.bottomNav)
+        bottom.selectedItemId = R.id.nav_patients
+        bottom.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_patients -> true // already here
+                R.id.nav_profile -> {
+                    startActivity(Intent(this, com.example.healthyapp.ui.profile.ProfileActivity::class.java))
+                    true
+                }
+                else -> false
+            }
+        }
 
         val rv = findViewById<RecyclerView>(R.id.rvPatients)
         val progress = findViewById<ProgressBar>(R.id.progress)

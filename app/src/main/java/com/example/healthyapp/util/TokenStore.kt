@@ -8,6 +8,7 @@ object TokenStore {
     private const val PREFS = "healty_prefs";
     private const val KEY_ACCESS = "access_token";
     private const val KEY_REFRESH = "refresh_token";
+    private const val KEY_USERNAME = "username";
     fun save(context: Context, access: String, refresh: String) {
         context.getSharedPreferences(PREFS, MODE_PRIVATE)
             .edit {
@@ -23,6 +24,16 @@ object TokenStore {
         context.getSharedPreferences(PREFS, MODE_PRIVATE)
             .getString(KEY_REFRESH, null)
 
+    fun setUsername(context: Context, username: String) {
+        context.getSharedPreferences(PREFS, MODE_PRIVATE).edit {
+            putString(KEY_USERNAME, username)
+        }
+    }
+
+    fun getUsername(context: Context): String? =
+        context.getSharedPreferences(PREFS, MODE_PRIVATE)
+            .getString(KEY_USERNAME, null)
+
     fun updateAccess(context: Context, access: String) {
         context.getSharedPreferences(PREFS, MODE_PRIVATE).edit {
             putString(KEY_ACCESS, access)
@@ -33,6 +44,7 @@ object TokenStore {
         context.getSharedPreferences(PREFS, MODE_PRIVATE).edit {
             remove(KEY_ACCESS)
             remove(KEY_REFRESH)
+            remove(KEY_USERNAME)
         }
     }
 }

@@ -31,6 +31,30 @@ class RegistrosActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_registros)
 
+        // Up navigation (back) on toolbar
+        val tb = findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.topBarRegistros)
+        tb.navigationIcon = androidx.core.content.ContextCompat.getDrawable(this, R.drawable.ic_back)
+        tb.setNavigationOnClickListener { finish() }
+
+        // Bottom navigation visible on all screens
+        val bottom = findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottomNav)
+        bottom.selectedItemId = R.id.nav_patients
+        bottom.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_patients -> {
+                    startActivity(android.content.Intent(this, com.example.healthyapp.ui.patients.PatientsActivity::class.java))
+                    finish()
+                    true
+                }
+                R.id.nav_profile -> {
+                    startActivity(android.content.Intent(this, com.example.healthyapp.ui.profile.ProfileActivity::class.java))
+                    finish()
+                    true
+                }
+                else -> false
+            }
+        }
+
         val citaId = intent.getIntExtra("cita_id", -1)
         val rv = findViewById<RecyclerView>(R.id.rvRegistros)
         val btnNuevo = findViewById<ExtendedFloatingActionButton>(R.id.btnNuevo)
