@@ -20,6 +20,15 @@
             android:layout_width="match_parent"
             android:layout_height="8dp" />
 
+        <Spinner
+            android:id="@+id/spTipo"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="8dp" />
+
         <EditText
             android:id="@+id/etObjetivoTerapeutico"
             android:hint="Objetivo terapéutico"

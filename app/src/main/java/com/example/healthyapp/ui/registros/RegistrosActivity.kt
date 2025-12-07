@@ -7,7 +7,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.example.healthyapp.R
 
-import android.widget.Button
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import android.widget.Toast
 import android.app.AlertDialog
 import android.widget.EditText
@@ -33,7 +33,7 @@ class RegistrosActivity : ComponentActivity() {
 
         val citaId = intent.getIntExtra("cita_id", -1)
         val rv = findViewById<RecyclerView>(R.id.rvRegistros)
-        val btnNuevo = findViewById<Button>(R.id.btnNuevo)
+        val btnNuevo = findViewById<ExtendedFloatingActionButton>(R.id.btnNuevo)
 
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter

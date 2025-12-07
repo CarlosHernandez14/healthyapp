@@ -18,4 +18,21 @@ object TokenStore {
     fun getAccess(context: Context): String? =
         context.getSharedPreferences(PREFS, MODE_PRIVATE)
             .getString(KEY_ACCESS, null)
+
+    fun getRefresh(context: Context): String? =
+        context.getSharedPreferences(PREFS, MODE_PRIVATE)
+            .getString(KEY_REFRESH, null)
+
+    fun updateAccess(context: Context, access: String) {
+        context.getSharedPreferences(PREFS, MODE_PRIVATE).edit {
+            putString(KEY_ACCESS, access)
+        }
+    }
+
+    fun clear(context: Context) {
+        context.getSharedPreferences(PREFS, MODE_PRIVATE).edit {
+            remove(KEY_ACCESS)
+            remove(KEY_REFRESH)
+        }
+    }
 }

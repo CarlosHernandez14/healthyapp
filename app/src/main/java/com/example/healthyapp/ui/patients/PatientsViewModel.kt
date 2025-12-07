@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.healthyapp.data.remote.api.ApiClient
 import com.example.healthyapp.data.remote.dto.PageResponse
 import com.example.healthyapp.data.remote.dto.Patient
+import com.example.healthyapp.util.ErrorUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -30,7 +31,7 @@ class PatientsViewModel : ViewModel() {
 
         viewModelScope.launch {
             try {
-                val res = ApiClient.api.getPatients(page).awaitResponse()
+                val res = ApiClient.api.getPatients(page = page).awaitResponse()
                 if (res.isSuccessful) {
                     val body: PageResponse<Patient> = res.body()!!
 
@@ -44,7 +45,7 @@ class PatientsViewModel : ViewModel() {
                 } else {
                     _state.value = _state.value.copy(
                         isLoading = false,
-                        error = "Error ${res.code()}"
+                        error = ErrorUtils.parseErrorMessage(res.errorBody())
                     )
                 }
             } catch (e: Exception) {

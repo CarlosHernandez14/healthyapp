@@ -4,7 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.healthyapp.data.remote.api.ApiClient
 import com.example.healthyapp.data.remote.dto.Appointment
-import com.example.healthyapp.data.remote.dto.PageResponseCita
+import com.example.healthyapp.data.remote.dto.PageResponse
+import com.example.healthyapp.data.remote.dto.CitaCreateRequest
+import com.example.healthyapp.data.remote.dto.MetaItem
+import com.example.healthyapp.util.ErrorUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -15,13 +18,33 @@ data class CitasUiState(
     val isLoading: Boolean = false,
     val page: Int = 1,
     val hasNext: Boolean = true,
-    val error: String? = null
+    val error: String? = null,
+    val tipos: List<MetaItem> = emptyList(),
+    val estados: List<MetaItem> = emptyList()
 )
 
 class CitasViewModel : ViewModel() {
     private val _state = MutableStateFlow(CitasUiState())
     val state: StateFlow<CitasUiState> = _state
     var pacienteId: Int = -1
+
+    fun loadMeta() {
+        if (_state.value.tipos.isNotEmpty() || _state.value.estados.isNotEmpty()) return
+        viewModelScope.launch {
+            try {
+                val res = ApiClient.api.getCitasMeta().awaitResponse()
+                if (res.isSuccessful) {
+                    val meta = res.body()!!
+                    _state.value = _state.value.copy(
+                        tipos = meta.tipos,
+                        estados = meta.estados
+                    )
+                }
+            } catch (_: Exception) {
+                // Silently ignore meta errors; UI can fallback to defaults
+            }
+        }
+    }
 
     fun load(paciente: Int, page: Int = 1) {
         if (_state.value.isLoading) return
@@ -31,7 +54,7 @@ class CitasViewModel : ViewModel() {
             try {
                 val res = ApiClient.api.getCitas(page = page, pacienteId = pacienteId).awaitResponse()
                 if (res.isSuccessful) {
-                    val body: PageResponseCita<Appointment> = res.body()!!
+                    val body: PageResponse<Appointment> = res.body()!!
                     _state.value = _state.value.copy(
                         items = if (page == 1) body.results else _state.value.items + body.results,
                         page = page,
@@ -41,7 +64,7 @@ class CitasViewModel : ViewModel() {
                 } else {
                     _state.value = _state.value.copy(
                         isLoading = false,
-                        error = "Error ${res.code()}"
+                        error = ErrorUtils.parseErrorMessage(res.errorBody())
                     )
                 }
             } catch (e: Exception) {
@@ -50,7 +73,7 @@ class CitasViewModel : ViewModel() {
         }
     }
 
-    fun crearCita(nueva: Appointment, onOk: () -> Unit) {
+    fun crearCita(nueva: CitaCreateRequest, onOk: () -> Unit) {
         viewModelScope.launch {
             try {
                 val res = ApiClient.api.crearCita(nueva).awaitResponse()
@@ -58,7 +81,45 @@ class CitasViewModel : ViewModel() {
                     onOk()
                     load(pacienteId, 1)
                 } else {
-                    _state.value = _state.value.copy(error = "Error ${res.code()}")
+                    _state.value = _state.value.copy(error = ErrorUtils.parseErrorMessage(res.errorBody()))
+                }
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.message)
+            }
+        }
+    }
+
+    fun cancelar(id: Int) {
+        viewModelScope.launch {
+            try {
+                val res = ApiClient.api.cancelarCita(id).awaitResponse()
+                if (res.isSuccessful) {
+                    val updated = res.body()!!
+                    _state.value = _state.value.copy(
+                        items = _state.value.items.map { if (it.id == id) updated else it },
+                        error = null
+                    )
+                } else {
+                    _state.value = _state.value.copy(error = ErrorUtils.parseErrorMessage(res.errorBody()))
+                }
+            } catch (e: Exception) {
+                _state.value = _state.value.copy(error = e.message)
+            }
+        }
+    }
+
+    fun asistir(id: Int) {
+        viewModelScope.launch {
+            try {
+                val res = ApiClient.api.asistirCita(id).awaitResponse()
+                if (res.isSuccessful) {
+                    val updated = res.body()!!
+                    _state.value = _state.value.copy(
+                        items = _state.value.items.map { if (it.id == id) updated else it },
+                        error = null
+                    )
+                } else {
+                    _state.value = _state.value.copy(error = ErrorUtils.parseErrorMessage(res.errorBody()))
                 }
             } catch (e: Exception) {
                 _state.value = _state.value.copy(error = e.message)

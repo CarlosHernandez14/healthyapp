@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.healthyapp.data.remote.api.ApiClient
 import com.example.healthyapp.data.remote.dto.Registro
 import kotlinx.coroutines.flow.MutableStateFlow
+import com.example.healthyapp.util.ErrorUtils
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import retrofit2.awaitResponse
@@ -26,7 +27,7 @@ class RegistrosViewModel : ViewModel() {
         _state.value = _state.value.copy(isLoading = true)
         viewModelScope.launch {
             try {
-                val res = ApiClient.api.getRegistros(citaId).awaitResponse()
+                val res = ApiClient.api.getRegistros(citaId = citaId).awaitResponse()
                 if (res.isSuccessful) {
                     _state.value = _state.value.copy(
                         items = res.body()!!.results,
@@ -35,7 +36,7 @@ class RegistrosViewModel : ViewModel() {
                 } else {
                     _state.value = _state.value.copy(
                         isLoading = false,
-                        error = "Error ${res.code()}"
+                        error = ErrorUtils.parseErrorMessage(res.errorBody())
                     )
                 }
             } catch (e: Exception) {
@@ -56,7 +57,7 @@ class RegistrosViewModel : ViewModel() {
                 } else {
                     _state.value = _state.value.copy(
                         isLoading = false,
-                        error = "Error ${res.code()}"
+                        error = ErrorUtils.parseErrorMessage(res.errorBody())
                     )
                 }
             } catch (e: Exception) {
@@ -88,7 +89,7 @@ class RegistrosViewModel : ViewModel() {
                     )
                     onOk?.invoke()
                 } else {
-                    _state.value = _state.value.copy(error = "Error ${res.code()}")
+                    _state.value = _state.value.copy(error = ErrorUtils.parseErrorMessage(res.errorBody()))
                 }
             } catch (e: Exception) {
                 _state.value = _state.value.copy(error = e.message)

@@ -15,6 +15,7 @@ import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.healthyapp.data.remote.dto.Appointment
+import com.example.healthyapp.data.remote.dto.CitaCreateRequest
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -22,16 +23,27 @@ import java.util.*
 import android.content.Intent
 import com.example.healthyapp.ui.registros.RegistroPacienteActivity
 import android.app.AlertDialog
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 
 class CitasActivity : ComponentActivity() {
     private val vm: CitasViewModel by viewModels()
-    private val adapter = CitasAdapter { a ->
-        val detallePlan = construirDetallePlan(a)
-        val i = Intent(this, RegistroPacienteActivity::class.java)
-        i.putExtra("cita_id", a.id)
-        i.putExtra("detalle_plan", detallePlan)
-        startActivity(i)
-    }
+    private val adapter = CitasAdapter(
+        onOpen = { a ->
+            val detallePlan = construirDetallePlan(a)
+            val i = Intent(this, RegistroPacienteActivity::class.java)
+            i.putExtra("cita_id", a.id)
+            i.putExtra("detalle_plan", detallePlan)
+            startActivity(i)
+        },
+        onCancelar = { a ->
+            vm.cancelar(a.id)
+            Toast.makeText(this, "Cita cancelada", Toast.LENGTH_SHORT).show()
+        },
+        onAsistir = { a ->
+            vm.asistir(a.id)
+            Toast.makeText(this, "Cita marcada como asistida", Toast.LENGTH_SHORT).show()
+        }
+    )
     private val scope = MainScope()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -43,7 +55,7 @@ class CitasActivity : ComponentActivity() {
 
         val rv = findViewById<RecyclerView>(R.id.rvCitas)
         val progress = findViewById<ProgressBar>(R.id.progress)
-        val btnNueva = findViewById<Button>(R.id.btnNueva)
+        val btnNueva = findViewById<ExtendedFloatingActionButton>(R.id.btnNueva)
 
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
@@ -61,6 +73,7 @@ class CitasActivity : ComponentActivity() {
         })
 
         btnNueva.setOnClickListener { mostrarDialogoNueva(pacienteId) }
+        vm.loadMeta()
 
         scope.launch {
             vm.state.collectLatest { s ->
@@ -101,6 +114,13 @@ class CitasActivity : ComponentActivity() {
                 val etEnfoque = v.findViewById<EditText>(R.id.etEnfoqueTerapeutico)
                 val etPlan = v.findViewById<EditText>(R.id.etPlanIntervencion)
                 val etTareas = v.findViewById<EditText>(R.id.etTareasIniciales)
+                val spTipo = v.findViewById<Spinner>(R.id.spTipo)
+
+                // Poblar spinner de tipo usando meta del backend; fallback si no disponible
+                val tiposMeta = vm.state.value.tipos
+                val tipoLabels = if (tiposMeta.isNotEmpty()) tiposMeta.map { it.label } else listOf("Primera vez", "Seguimiento")
+                val tipoValues = if (tiposMeta.isNotEmpty()) tiposMeta.map { it.value } else listOf("primera", "seguimiento")
+                spTipo.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, tipoLabels)
 
                 AlertDialog.Builder(this)
                     .setTitle("Nueva cita · $fecha $hora")
@@ -111,13 +131,19 @@ class CitasActivity : ComponentActivity() {
                             Toast.makeText(this, "Motivo es requerido", Toast.LENGTH_SHORT).show()
                             return@setPositiveButton
                         }
-                        val nueva = Appointment(
-                            id = 0,
+                        val tipoSeleccionado = try { 
+                            val idx = spTipo.selectedItemPosition
+                            listOf("primera", "seguimiento").let { defaults ->
+                                if (vm.state.value.tipos.isNotEmpty()) vm.state.value.tipos.map { it.value }[idx] else defaults[idx.coerceIn(0, defaults.lastIndex)]
+                            }
+                        } catch (_: Exception) { "primera" }
+
+                        val nueva = CitaCreateRequest(
                             paciente = pacienteId,
                             fecha = fecha,
                             hora = hora,
                             motivo = motivoTxt,
-                            tipo = "primera",
+                            tipo = tipoSeleccionado,
                             estado = "pendiente",
                             objetivo_terapeutico = etObj.text.toString().trim().ifBlank { null },
                             enfoque_terapeutico = etEnfoque.text.toString().trim().ifBlank { null },
