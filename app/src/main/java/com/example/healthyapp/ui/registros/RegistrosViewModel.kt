@@ -22,11 +22,17 @@ class RegistrosViewModel : ViewModel() {
     private val _state = MutableStateFlow(RegistrosUiState())
     val state: StateFlow<RegistrosUiState> = _state
 
-    fun cargar(citaId: Int) {
+    fun cargar(citaId: Int, desde: String? = null, hasta: String? = null, page: Int = 1) {
         _state.value = _state.value.copy(isLoading = true)
         viewModelScope.launch {
             try {
-                val res = ApiClient.api.getRegistros(citaId).awaitResponse()
+                val res = ApiClient.api.getRegistros(
+                    citaId = citaId,
+                    page = page,
+                    pageSize = 20,
+                    desde = desde,
+                    hasta = hasta
+                ).awaitResponse()
                 if (res.isSuccessful) {
                     _state.value = _state.value.copy(
                         items = res.body()!!.results,

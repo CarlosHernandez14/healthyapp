@@ -34,6 +34,11 @@ class CitasActivity : ComponentActivity() {
     }
     private val scope = MainScope()
 
+    // Filtros actuales
+    private var estadoFilter: String? = null
+    private var desdeFilter: String? = null
+    private var hastaFilter: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_citas)
@@ -45,6 +50,36 @@ class CitasActivity : ComponentActivity() {
         val progress = findViewById<ProgressBar>(R.id.progress)
         val btnNueva = findViewById<Button>(R.id.btnNueva)
 
+        // Filtros UI
+        val spEstado = findViewById<Spinner>(R.id.spEstado)
+        val btnDesde = findViewById<Button>(R.id.btnDesde)
+        val btnHasta = findViewById<Button>(R.id.btnHasta)
+        val btnAplicar = findViewById<Button>(R.id.btnAplicarFiltros)
+
+        val estados = listOf("Todos", "pendiente", "asistida", "cancelada")
+        val estadoAdapter = android.widget.ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, estados)
+        spEstado.adapter = estadoAdapter
+
+        btnDesde.setOnClickListener {
+            val cal = Calendar.getInstance()
+            DatePickerDialog(this, { _, y, m, d ->
+                desdeFilter = String.format("%04d-%02d-%02d", y, m + 1, d)
+                btnDesde.text = "Desde: $desdeFilter"
+            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
+        }
+        btnHasta.setOnClickListener {
+            val cal = Calendar.getInstance()
+            DatePickerDialog(this, { _, y, m, d ->
+                hastaFilter = String.format("%04d-%02d-%02d", y, m + 1, d)
+                btnHasta.text = "Hasta: $hastaFilter"
+            }, cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)).show()
+        }
+        btnAplicar.setOnClickListener {
+            val idx = spEstado.selectedItemPosition
+            estadoFilter = if (idx == 0) null else estados[idx]
+            vm.load(pacienteId, 1, estadoFilter, desdeFilter, hastaFilter)
+        }
+
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
 
@@ -55,7 +90,7 @@ class CitasActivity : ComponentActivity() {
                 val total = lm.itemCount
                 val first = lm.findFirstVisibleItemPosition()
                 if (dy > 0 && first + visible >= total - 4 && vm.state.value.hasNext) {
-                    vm.load(pacienteId, vm.state.value.page + 1)
+                    vm.load(pacienteId, vm.state.value.page + 1, estadoFilter, desdeFilter, hastaFilter)
                 }
             }
         })
@@ -72,18 +107,19 @@ class CitasActivity : ComponentActivity() {
             }
         }
 
-        vm.load(pacienteId, 1)
+        vm.load(pacienteId, 1, estadoFilter, desdeFilter, hastaFilter)
     }
 
     private fun construirDetallePlan(cita: Appointment): String {
+        if (!cita.plan_resumen.isNullOrBlank()) return cita.plan_resumen!!
         return buildString {
             appendLine("Motivo: ${cita.motivo}")
             appendLine("Fecha: ${cita.fecha}")
             appendLine()
-            appendLine("Enfoque terapéutico: ${cita.enfoque_terapeutico ?: "-"}")
-            appendLine("Objetivo terapéutico: ${cita.objetivo_terapeutico ?: "-"}")
-            appendLine("Plan de intervención: ${cita.plan_intervencion ?: "-"}")
-            appendLine("Tareas iniciales: ${cita.tareas_iniciales ?: "-"}")
+            appendLine("Enfoque nutricional: ${cita.enfoque_nutricional ?: "-"}")
+            appendLine("Objetivo nutricional: ${cita.objetivo_nutricional ?: "-"}")
+            appendLine("Plan de alimentación: ${cita.plan_alimentacion ?: "-"}")
+            appendLine("Recomendaciones: ${cita.recomendaciones ?: "-"}")
         }
     }
 
@@ -97,10 +133,10 @@ class CitasActivity : ComponentActivity() {
 
                 val v = layoutInflater.inflate(R.layout.dialog_nueva_cita_psicologo, null)
                 val etMotivo = v.findViewById<EditText>(R.id.etMotivo)
-                val etObj = v.findViewById<EditText>(R.id.etObjetivoTerapeutico)
-                val etEnfoque = v.findViewById<EditText>(R.id.etEnfoqueTerapeutico)
-                val etPlan = v.findViewById<EditText>(R.id.etPlanIntervencion)
-                val etTareas = v.findViewById<EditText>(R.id.etTareasIniciales)
+                val etObj = v.findViewById<EditText>(R.id.etObjetivoNutricional)
+                val etEnfoque = v.findViewById<EditText>(R.id.etEnfoqueNutricional)
+                val etPlan = v.findViewById<EditText>(R.id.etPlanAlimentacion)
+                val etRecs = v.findViewById<EditText>(R.id.etRecomendaciones)
 
                 AlertDialog.Builder(this)
                     .setTitle("Nueva cita · $fecha $hora")
@@ -119,10 +155,10 @@ class CitasActivity : ComponentActivity() {
                             motivo = motivoTxt,
                             tipo = "primera",
                             estado = "pendiente",
-                            objetivo_terapeutico = etObj.text.toString().trim().ifBlank { null },
-                            enfoque_terapeutico = etEnfoque.text.toString().trim().ifBlank { null },
-                            plan_intervencion = etPlan.text.toString().trim().ifBlank { null },
-                            tareas_iniciales = etTareas.text.toString().trim().ifBlank { null }
+                            objetivo_nutricional = etObj.text.toString().trim().ifBlank { null },
+                            enfoque_nutricional = etEnfoque.text.toString().trim().ifBlank { null },
+                            plan_alimentacion = etPlan.text.toString().trim().ifBlank { null },
+                            recomendaciones = etRecs.text.toString().trim().ifBlank { null }
                         )
                         vm.crearCita(nueva) {
                             Toast.makeText(this, "Cita creada", Toast.LENGTH_SHORT).show()

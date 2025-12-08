@@ -10,6 +10,10 @@ import com.example.healthyapp.R
 
 import android.view.View
 import android.widget.ProgressBar
+import android.widget.EditText
+import android.widget.Spinner
+import android.widget.Button
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
@@ -36,6 +40,26 @@ class PatientsActivity : ComponentActivity() {
 
         val rv = findViewById<RecyclerView>(R.id.rvPatients)
         val progress = findViewById<ProgressBar>(R.id.progress)
+        val etSearch = findViewById<EditText>(R.id.etSearch)
+        val spOrdering = findViewById<Spinner>(R.id.spOrdering)
+        val btnApply = findViewById<Button>(R.id.btnApply)
+
+        val orderingOptions = listOf(
+            "ID (por defecto)" to null,
+            "Nombre ASC" to "nombre",
+            "Nombre DESC" to "-nombre",
+            "Apellido ASC" to "apellido",
+            "Apellido DESC" to "-apellido"
+        )
+        val orderingLabels = orderingOptions.map { it.first }
+        val orderingAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, orderingLabels)
+        spOrdering.adapter = orderingAdapter
+
+        btnApply.setOnClickListener {
+            val search = etSearch.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val ordering = orderingOptions[spOrdering.selectedItemPosition].second
+            vm.loadPage(1, search, ordering)
+        }
 
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
@@ -53,7 +77,11 @@ class PatientsActivity : ComponentActivity() {
                         "Cargando página ${vm.state.value.page + 1}",
                         Toast.LENGTH_LONG
                     ).show()
-                    vm.loadPage(vm.state.value.page + 1)
+                    vm.loadPage(
+                        vm.state.value.page + 1,
+                        vm.state.value.search,
+                        vm.state.value.ordering
+                    )
                 }
             }
         })
@@ -68,6 +96,6 @@ class PatientsActivity : ComponentActivity() {
             }
         }
 
-        vm.loadPage()
+        vm.loadPage(1, null, null)
     }
 }

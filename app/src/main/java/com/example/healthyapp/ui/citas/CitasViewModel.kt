@@ -23,13 +23,25 @@ class CitasViewModel : ViewModel() {
     val state: StateFlow<CitasUiState> = _state
     var pacienteId: Int = -1
 
-    fun load(paciente: Int, page: Int = 1) {
+    fun load(
+        paciente: Int,
+        page: Int = 1,
+        estado: String? = null,
+        desde: String? = null,
+        hasta: String? = null
+    ) {
         if (_state.value.isLoading) return
         pacienteId = paciente
         _state.value = _state.value.copy(isLoading = true)
         viewModelScope.launch {
             try {
-                val res = ApiClient.api.getCitas(page = page, pacienteId = pacienteId).awaitResponse()
+                val res = ApiClient.api.getCitas(
+                    page = page,
+                    pacienteId = pacienteId,
+                    estado = estado,
+                    desde = desde,
+                    hasta = hasta
+                ).awaitResponse()
                 if (res.isSuccessful) {
                     val body: PageResponseCita<Appointment> = res.body()!!
                     _state.value = _state.value.copy(
@@ -56,7 +68,7 @@ class CitasViewModel : ViewModel() {
                 val res = ApiClient.api.crearCita(nueva).awaitResponse()
                 if (res.isSuccessful) {
                     onOk()
-                    load(pacienteId, 1)
+                    load(pacienteId, 1, null, null, null)
                 } else {
                     _state.value = _state.value.copy(error = "Error ${res.code()}")
                 }

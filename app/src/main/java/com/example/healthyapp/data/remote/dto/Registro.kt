@@ -5,7 +5,15 @@ data class Registro(
     val cita: Int,
     val fecha: String,
     val cumplio: Boolean,
-    val observaciones: String?
+    val observaciones: String?,
+    // Métricas opcionales de nutrición
+    val calorias: Int? = null,
+    val agua_ml: Int? = null,
+    val actividad_min: Int? = null,
+    // DRF puede serializar DecimalField como string
+    val peso_kg: String? = null,
+    // 0–100
+    val adherencia: Int? = null
 )
 
 data class PageResponseRegistro<T>(
@@ -14,4 +22,3 @@ data class PageResponseRegistro<T>(
     val previous: String?,
     val results: List<T>
 )
-

@@ -13,6 +13,7 @@ import android.app.AlertDialog
 import android.widget.EditText
 import android.widget.CheckBox
 import android.widget.LinearLayout
+import android.app.DatePickerDialog
 import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -27,6 +28,9 @@ class RegistrosActivity : ComponentActivity() {
     private val adapter = RegistrosAdapter()
     private val scope = MainScope()
 
+    private var desdeFilter: String? = null
+    private var hastaFilter: String? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_registros)
@@ -34,9 +38,30 @@ class RegistrosActivity : ComponentActivity() {
         val citaId = intent.getIntExtra("cita_id", -1)
         val rv = findViewById<RecyclerView>(R.id.rvRegistros)
         val btnNuevo = findViewById<Button>(R.id.btnNuevo)
+        val btnDesde = findViewById<Button>(R.id.btnDesde)
+        val btnHasta = findViewById<Button>(R.id.btnHasta)
+        val btnAplicar = findViewById<Button>(R.id.btnAplicarFiltros)
 
         rv.layoutManager = LinearLayoutManager(this)
         rv.adapter = adapter
+
+        btnDesde.setOnClickListener {
+            val cal = java.util.Calendar.getInstance()
+            DatePickerDialog(this, { _, y, m, d ->
+                desdeFilter = String.format("%04d-%02d-%02d", y, m + 1, d)
+                btnDesde.text = "Desde: $desdeFilter"
+            }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH)).show()
+        }
+        btnHasta.setOnClickListener {
+            val cal = java.util.Calendar.getInstance()
+            DatePickerDialog(this, { _, y, m, d ->
+                hastaFilter = String.format("%04d-%02d-%02d", y, m + 1, d)
+                btnHasta.text = "Hasta: $hastaFilter"
+            }, cal.get(java.util.Calendar.YEAR), cal.get(java.util.Calendar.MONTH), cal.get(java.util.Calendar.DAY_OF_MONTH)).show()
+        }
+        btnAplicar.setOnClickListener {
+            vm.cargar(citaId, desdeFilter, hastaFilter, 1)
+        }
 
         scope.launch {
             vm.state.collectLatest {
@@ -51,7 +76,7 @@ class RegistrosActivity : ComponentActivity() {
             mostrarDialogoNuevo(citaId)
         }
 
-        vm.cargar(citaId)
+        vm.cargar(citaId, desdeFilter, hastaFilter, 1)
     }
 
     private fun mostrarDialogoNuevo(citaId: Int) {

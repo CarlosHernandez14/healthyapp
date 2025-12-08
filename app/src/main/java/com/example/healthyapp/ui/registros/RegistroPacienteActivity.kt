@@ -67,12 +67,36 @@ class RegistroPacienteActivity : ComponentActivity() {
             val cumplio = chkCumplioHoy.isChecked
             val obs = etObservacionesHoy.text?.toString()?.ifBlank { null }
 
+            // Campos opcionales de métricas
+            val etCalorias = findViewById<EditText>(R.id.etCalorias)
+            val etAguaMl = findViewById<EditText>(R.id.etAguaMl)
+            val etActividadMin = findViewById<EditText>(R.id.etActividadMin)
+            val etPesoKg = findViewById<EditText>(R.id.etPesoKg)
+            val etAdherencia = findViewById<EditText>(R.id.etAdherencia)
+
+            val calorias = etCalorias.text?.toString()?.trim()?.toIntOrNull()
+            val aguaMl = etAguaMl.text?.toString()?.trim()?.toIntOrNull()
+            val actividadMin = etActividadMin.text?.toString()?.trim()?.toIntOrNull()
+            // DRF puede devolver peso_kg como String, enviamos String o null
+            val pesoKg = etPesoKg.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val adherencia = etAdherencia.text?.toString()?.trim()?.toIntOrNull()
+
+            if (adherencia != null && (adherencia < 0 || adherencia > 100)) {
+                Toast.makeText(this, "Adherencia debe estar entre 0 y 100", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             val nuevo = Registro(
                 id = 0,
                 cita = citaId,
                 fecha = hoy,
                 cumplio = cumplio,
-                observaciones = obs
+                observaciones = obs,
+                calorias = calorias,
+                agua_ml = aguaMl,
+                actividad_min = actividadMin,
+                peso_kg = pesoKg,
+                adherencia = adherencia
             )
             vm.crearRegistro(nuevo) {
                 Toast.makeText(
@@ -83,6 +107,11 @@ class RegistroPacienteActivity : ComponentActivity() {
                 // Limpiar UI
                 chkCumplioHoy.isChecked = false
                 etObservacionesHoy.text?.clear()
+                etCalorias.text?.clear()
+                etAguaMl.text?.clear()
+                etActividadMin.text?.clear()
+                etPesoKg.text?.clear()
+                etAdherencia.text?.clear()
             }
         }
     }

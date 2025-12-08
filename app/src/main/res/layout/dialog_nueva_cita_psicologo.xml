@@ -11,7 +11,7 @@
 
         <EditText
             android:id="@+id/etMotivo"
-            android:hint="Motivo"
+            android:hint="Motivo de la consulta"
             android:inputType="textCapSentences"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
@@ -21,8 +21,8 @@
             android:layout_height="8dp" />
 
         <EditText
-            android:id="@+id/etObjetivoTerapeutico"
-            android:hint="Objetivo terapéutico"
+            android:id="@+id/etObjetivoNutricional"
+            android:hint="Objetivo nutricional (p. ej. Reducir 3kg en 8 semanas)"
             android:inputType="textMultiLine"
             android:minLines="2"
             android:maxLines="5"
@@ -35,9 +35,9 @@
             android:layout_height="8dp" />
 
         <EditText
-            android:id="@+id/etEnfoqueTerapeutico"
-            android:hint="Enfoque terapéutico (p. ej. TCC)"
-            android:inputType="textCapWords"
+            android:id="@+id/etEnfoqueNutricional"
+            android:hint="Enfoque nutricional (p. ej. Mediterránea + Déficit 15%)"
+            android:inputType="textCapSentences"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
@@ -46,8 +46,8 @@
             android:layout_height="8dp" />
 
         <EditText
-            android:id="@+id/etPlanIntervencion"
-            android:hint="Plan de intervención"
+            android:id="@+id/etPlanAlimentacion"
+            android:hint="Plan de alimentación (p. ej. Menú 3 comidas + 2 colaciones)"
             android:inputType="textMultiLine"
             android:minLines="3"
             android:maxLines="6"
@@ -60,8 +60,8 @@
             android:layout_height="8dp" />
 
         <EditText
-            android:id="@+id/etTareasIniciales"
-            android:hint="Tareas iniciales"
+            android:id="@+id/etRecomendaciones"
+            android:hint="Recomendaciones (p. ej. 2L agua/día; 7000 pasos/día)"
             android:inputType="textMultiLine"
             android:minLines="2"
             android:maxLines="5"

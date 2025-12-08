@@ -8,10 +8,20 @@ data class Appointment(
     val motivo: String,
     val tipo: String,
     val estado: String,
-    val objetivo_terapeutico: String? = null,
-    val enfoque_terapeutico: String? = null,
-    val plan_intervencion: String? = null,
-    val tareas_iniciales: String? = null
+
+    // Nutrición (nuevos nombres)
+    val objetivo_nutricional: String? = null,
+    val enfoque_nutricional: String? = null,
+    val plan_alimentacion: String? = null,
+    val recomendaciones: String? = null,
+
+    // Solo lectura desde backend (derivados)
+    val paciente_nombre: String? = null,
+    val paciente_apellido: String? = null,
+    val plan_resumen: String? = null,
+
+    // Timestamps (opcional)
+    val created_at: String? = null
 )
 
 data class PageResponseCita<T>(

@@ -15,7 +15,9 @@ data class PatientsUiState(
     val isLoading: Boolean = false,
     val page: Int = 1,
     val hasNext: Boolean = true,
-    val error: String? = null
+    val error: String? = null,
+    val search: String? = null,
+    val ordering: String? = null
 )
 
 class PatientsViewModel : ViewModel() {
@@ -23,14 +25,19 @@ class PatientsViewModel : ViewModel() {
     private val _state = MutableStateFlow(PatientsUiState())
     val state: StateFlow<PatientsUiState> = _state
 
-    fun loadPage(page: Int = 1) {
+    fun loadPage(page: Int = 1, search: String? = null, ordering: String? = null) {
         if (_state.value.isLoading) return
 
         _state.value = _state.value.copy(isLoading = true)
 
         viewModelScope.launch {
             try {
-                val res = ApiClient.api.getPatients(page).awaitResponse()
+                val res = ApiClient.api.getPatients(
+                    page = page,
+                    pageSize = 20,
+                    search = search,
+                    ordering = ordering
+                ).awaitResponse()
                 if (res.isSuccessful) {
                     val body: PageResponse<Patient> = res.body()!!
 
@@ -39,7 +46,9 @@ class PatientsViewModel : ViewModel() {
                         page = page,
                         hasNext = body.next != null,
                         isLoading = false,
-                        error = null
+                        error = null,
+                        search = search,
+                        ordering = ordering
                     )
                 } else {
                     _state.value = _state.value.copy(

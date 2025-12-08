@@ -22,33 +22,52 @@ class CitasAdapter(private val onClick: (Appointment) -> Unit) : ListAdapter<App
     }
 
     class VH(v: View, val onClick: (Appointment) -> Unit) : RecyclerView.ViewHolder(v) {
+        private val tvPaciente: TextView = v.findViewById(R.id.tvPaciente)
         private val tvFH: TextView = v.findViewById(R.id.tvFechaHora)
         private val tvMotivo: TextView = v.findViewById(R.id.tvMotivo)
         private val tvMeta: TextView = v.findViewById(R.id.tvMeta)
 
         fun bind(a: Appointment) {
+            val nombreCompleto = listOfNotNull(a.paciente_nombre, a.paciente_apellido).joinToString(" ").trim()
+            if (nombreCompleto.isNotEmpty()) {
+                tvPaciente.visibility = View.VISIBLE
+                tvPaciente.text = nombreCompleto
+            } else {
+                tvPaciente.visibility = View.GONE
+            }
             tvFH.text = "${a.fecha} · ${a.hora}"
             tvMotivo.text = a.motivo
 
-            val parts = mutableListOf<String>()
-            if (!a.enfoque_terapeutico.isNullOrBlank()) {
-                parts.add("Enfoque: ${a.enfoque_terapeutico}")
-            }
-            if (!a.objetivo_terapeutico.isNullOrBlank()) {
-                val obj = if (a.objetivo_terapeutico.length > 60) {
-                    a.objetivo_terapeutico.take(60) + "…"
-                } else {
-                    a.objetivo_terapeutico
+            val resumen = when {
+                !a.plan_resumen.isNullOrBlank() -> a.plan_resumen
+                else -> {
+                    val parts = mutableListOf<String>()
+                    if (!a.enfoque_nutricional.isNullOrBlank()) {
+                        parts.add("Enfoque: ${a.enfoque_nutricional}")
+                    }
+                    if (!a.objetivo_nutricional.isNullOrBlank()) {
+                        val obj = if (a.objetivo_nutricional.length > 60) {
+                            a.objetivo_nutricional.take(60) + "…"
+                        } else {
+                            a.objetivo_nutricional
+                        }
+                        parts.add("Objetivo: $obj")
+                    }
+                    if (!a.plan_alimentacion.isNullOrBlank()) {
+                        parts.add("Plan: ${a.plan_alimentacion}")
+                    }
+                    if (!a.recomendaciones.isNullOrBlank()) {
+                        parts.add("Recs: ${a.recomendaciones}")
+                    }
+                    if (parts.isEmpty()) {
+                        "Tipo: ${a.tipo} · Estado: ${a.estado}"
+                    } else {
+                        parts.joinToString(" · ")
+                    }
                 }
-                parts.add("Objetivo: $obj")
             }
 
-            tvMeta.text = if (parts.isEmpty()) {
-                "Tipo: ${a.tipo} · Estado: ${a.estado}"
-            } else {
-                parts.joinToString(" · ")
-            }
-
+            tvMeta.text = resumen
             itemView.setOnClickListener { onClick(a) }
         }
     }

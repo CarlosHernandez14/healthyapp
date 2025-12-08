@@ -73,10 +73,58 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
+        <!-- Métricas opcionales de nutrición -->
+        <LinearLayout
+            android:id="@+id/layoutMetrics"
+            android:orientation="vertical"
+            android:layout_marginTop="12dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <EditText
+                android:id="@+id/etCalorias"
+                android:hint="Calorías (kcal, opcional)"
+                android:inputType="number"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <EditText
+                android:id="@+id/etAguaMl"
+                android:hint="Agua (ml, opcional)"
+                android:inputType="number"
+                android:layout_marginTop="6dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <EditText
+                android:id="@+id/etActividadMin"
+                android:hint="Actividad (min, opcional)"
+                android:inputType="number"
+                android:layout_marginTop="6dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <EditText
+                android:id="@+id/etPesoKg"
+                android:hint="Peso (kg, opcional)"
+                android:inputType="numberDecimal"
+                android:layout_marginTop="6dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <EditText
+                android:id="@+id/etAdherencia"
+                android:hint="Adherencia (0–100, opcional)"
+                android:inputType="number"
+                android:layout_marginTop="6dp"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
         <Button
             android:id="@+id/btnGuardarHoy"
             android:text="Guardar registro de hoy"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="12dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
 

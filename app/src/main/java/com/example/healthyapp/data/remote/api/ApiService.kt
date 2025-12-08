@@ -22,14 +22,19 @@ interface ApiService {
     @GET("pacientes/")
     fun getPatients(
         @Query("page") page: Int,
-        @Query("page_size") pageSize: Int = 20
+        @Query("page_size") pageSize: Int = 20,
+        @Query("search") search: String? = null,
+        @Query("ordering") ordering: String? = null
     ): Call<PageResponse<Patient>>
 
     @GET("citas/")
     fun getCitas(
         @Query("page") page: Int,
         @Query("page_size") pageSize: Int = 10,
-        @Query("paciente") pacienteId: Int
+        @Query("paciente") pacienteId: Int,
+        @Query("estado") estado: String? = null,
+        @Query("desde") desde: String? = null,
+        @Query("hasta") hasta: String? = null
     ): Call<PageResponseCita<Appointment>>
 
     @POST("citas/")
@@ -38,7 +43,10 @@ interface ApiService {
     @GET("registros/")
     fun getRegistros(
         @Query("cita") citaId: Int,
-        @Query("page") page: Int = 1
+        @Query("page") page: Int = 1,
+        @Query("page_size") pageSize: Int = 20,
+        @Query("desde") desde: String? = null,
+        @Query("hasta") hasta: String? = null
     ): Call<PageResponseRegistro<Registro>>
 
     @POST("registros/")
